@@ -23,6 +23,13 @@ public:
     ~Textbook() override;
 
     QStringList getParameters() override;
+
+    virtual std::wstring GetSubject() { return Subject; }
+    virtual int GetGradeLevel() { return GradeLevel; }
+
+    virtual void SetSubject(std::wstring subject) { Subject = subject; }
+    virtual void SetGradeLevel(int level) { GradeLevel = level; }
+
 };
 
 BOOST_CLASS_EXPORT_KEY(Textbook)

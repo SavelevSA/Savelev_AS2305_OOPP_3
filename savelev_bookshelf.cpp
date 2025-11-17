@@ -18,7 +18,6 @@ void Bookshelf::saveBooks(string name) {
     std::ofstream fout(name, std::ios::binary);
     boost::archive::binary_oarchive ar(fout);
     ar << Books;
-
 }
 
 void Bookshelf::loadBooks(string name) {
@@ -35,7 +34,7 @@ void Bookshelf::draw(QPainter *painter, int x, int &y, QVector<int>& column_widt
 }
 
 
-std::vector<std::shared_ptr<Book> > Bookshelf::getProducts()
+std::vector<std::shared_ptr<Book> >& Bookshelf::getProducts()
 {
     return Books;
 }

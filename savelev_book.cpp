@@ -3,11 +3,12 @@
 
 using namespace std;
 
-int Book::maxId = 0;
+int Book::maxId = -1;
 
 Book::Book()
 {
-    id = 0;
+    maxId++;
+    id = maxId;
     Name = L"None";
     Author = L"None";
     Pages = 0;

@@ -17,7 +17,13 @@ public:
     void clear();
     QVector<int> getColumnsWidth(QPainter* painter, const QStringList& headers);
 
+    void addBook(std::shared_ptr<Book> book);
+    void removeBook(int index);
+    void updateBook(int index, std::shared_ptr<Book> book);
+    std::vector<std::shared_ptr<Book>> getBooks();
+
 signals:
+    void booksChanged(); // Сигнал об изменении списка книг
 
 };
 

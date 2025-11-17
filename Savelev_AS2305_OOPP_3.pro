@@ -10,8 +10,10 @@ INCLUDEPATH += D:/5semestr/boost_1_89_0
 LIBS += -L"D:/5semestr/boost_1_89_0/stage/lib" -llibboost_serialization-vc143-mt-gd-x64-1_89
 
 SOURCES += \
+    add_edit_dialog.cpp \
     bookshelf_widget.cpp \
     main.cpp \
+    main_dialog.cpp \
     pch.cpp \
     savelev_book.cpp \
     savelev_bookshelf.cpp \
@@ -20,7 +22,9 @@ SOURCES += \
 
 HEADERS += \
     Utils.h \
+    add_edit_dialog.h \
     bookshelf_widget.h \
+    main_dialog.h \
     mainwindow.h \
     pch.h \
     savelev_book.h \
@@ -28,6 +32,8 @@ HEADERS += \
     savelev_textbook.h
 
 FORMS += \
+    add_edit_dialog.ui \
+    main_dialog.ui \
     mainwindow.ui
 
 # Default rules for deployment.

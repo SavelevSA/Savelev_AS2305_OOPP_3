@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "main_dialog.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,11 +20,13 @@ public:
     ~MainWindow();
 
 private slots:
-    void on_actionOpen_triggered();
+    void on_actionOpen_2_clicked();
 
-    void on_actionClear_triggered();
+    void on_actionSave_2_clicked();
 
-    void on_actionSave_triggered();
+    void on_actionEdit_2_clicked();
+
+    void on_actionClear_2_clicked();
 
 private:
     Ui::MainWindow *ui;

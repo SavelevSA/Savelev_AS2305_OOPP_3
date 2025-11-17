@@ -15,6 +15,7 @@ private:
         ar& Author;
         ar& Pages;
         ar& IsRead;
+        ar& maxId;
     }
 
 protected:
@@ -33,6 +34,18 @@ public:
     virtual void draw(QPainter *painter, int x, int& y, QVector<int>& column_widths, int height);
 
     virtual QStringList getParameters();
+
+    virtual int GetId() { return id; }
+    virtual std::wstring GetName() { return Name; }
+    virtual std::wstring GetAuthor() { return Author; }
+    virtual int GetPages() { return Pages; }
+    virtual bool GetStatus() { return IsRead; }
+
+    virtual void SetName(std::wstring name) {Name = name;}
+    virtual void SetAuthor(std::wstring author) {Author = author;}
+    virtual void SetPages(int pages) {Pages = pages;}
+    virtual void SetStatus(bool status) {IsRead = status;}
+    virtual void SetId(int ID) {id = ID;}
 };
 
 BOOST_CLASS_EXPORT_KEY(Book)
