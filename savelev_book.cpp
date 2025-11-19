@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "Savelev_Book.h"
+#include "add_edit_dialog.h"
+#include "ui_add_edit_dialog.h"
 
 using namespace std;
 
@@ -57,6 +59,34 @@ QStringList Book::getParameters()
                         QString::fromStdWString(Author),
                         QString::number(Pages),
                         Status});
+}
+
+void Book::Setter(wstring name, wstring author, int pages, bool status)
+{
+    Name = name;
+    Author = author;
+    Pages = pages;
+    IsRead = status;
+}
+
+void Book::updateFromDialog(AddEditDialog* dialog)
+{
+    auto ui = dialog->ui;
+    Setter(
+        ui->NameEdit->text().toStdWString(),
+        ui->AuthorEdit->text().toStdWString(),
+        ui->PagesBox->value(),
+        ui->StatusBox->isChecked()
+        );
+}
+
+bool Book::validateDialogData(AddEditDialog* dialog)
+{
+    auto ui = dialog->ui;
+    if (ui->NameEdit->text().isEmpty() || ui->AuthorEdit->text().isEmpty()) {
+        return false;
+    }
+    return true;
 }
 
 BOOST_CLASS_EXPORT_IMPLEMENT(Book)

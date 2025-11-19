@@ -2,16 +2,11 @@
 #define ADD_EDIT_DIALOG_H
 
 #include <QDialog>
-#include <QComboBox>
-#include <QLineEdit>
-#include <QSpinBox>
-#include <QCheckBox>
-#include <QLabel>
-#include <QPushButton>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include "Savelev_Book.h"
-#include "Savelev_Textbook.h"
+#include <memory>
+
+// Forward declarations
+class Book;
+class Textbook;
 
 namespace Ui {
 class AddEditDialog;
@@ -22,6 +17,7 @@ class AddEditDialog : public QDialog
     Q_OBJECT
 
 public:
+    Ui::AddEditDialog *ui;
     enum class Mode { Add, Edit };
 
     explicit AddEditDialog(QWidget *parent = nullptr,
@@ -30,6 +26,9 @@ public:
     ~AddEditDialog();
 
     std::shared_ptr<Book> getBook() const;
+
+    // Добавьте метод для получения ui
+    Ui::AddEditDialog* getUi() const { return ui; }
 
 private slots:
     void onBookTypeChanged(int index);
@@ -41,9 +40,11 @@ private:
     void fillFieldsFromBook();
     void updateFieldsVisibility();
 
-    Ui::AddEditDialog *ui;
     Mode currentMode;
     std::shared_ptr<Book> currentBook;
+
+    friend class Book;
+    friend class Textbook;
 };
 
 #endif // ADD_EDIT_DIALOG_H

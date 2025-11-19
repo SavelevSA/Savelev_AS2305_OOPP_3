@@ -95,19 +95,10 @@ void MainDialog::onBookSelectionChanged()
     if (row >= 0 && row < books.size()) {
         auto book = books[row];
 
-        ui->NameEdit->setText(QString::fromStdWString(book->GetName()));
-        ui->AuthorEdit->setText(QString::fromStdWString(book->GetAuthor()));
-        ui->PagesBox->setValue(book->GetPages());
-        ui->StatusBox->setChecked(book->GetStatus());
+        book->fillDialogFields(this);
 
         auto textbook = std::dynamic_pointer_cast<Textbook>(book);
-        if (textbook) {
-            ui->SubjectEdit->setText(QString::fromStdWString(textbook->GetSubject()));
-            ui->GradeBox->setValue(textbook->GetGradeLevel());
-            updateFieldsVisibility(true);
-        } else {
-            updateFieldsVisibility(false);
-        }
+        updateFieldsVisibility(textbook != nullptr);
     } else {
         clearFields();
     }

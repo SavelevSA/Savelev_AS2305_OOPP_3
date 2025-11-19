@@ -1,0 +1,61 @@
+#include "pch.h"
+#include "Savelev_Book.h"
+
+using namespace std;
+
+int Book::maxId = 0;
+
+Book::Book()
+{
+    id = 0;
+    Name = L"None";
+    Author = L"None";
+    Pages = 0;
+    IsRead = 0;
+}
+
+Book::~Book()
+{
+}
+
+QVector<int> Book::getColumnWidth(QPainter* painter)
+{
+    QStringList data = getParameters();
+    QVector<int> widths(data.size(), 0);
+
+    for (int i = 0; i < data.size(); i++)
+        widths[i] = painter->fontMetrics().horizontalAdvance(data[i]);
+
+    return widths;
+}
+
+void Book::draw(QPainter *painter, int x, int &y, QVector<int>& column_widths, int height)
+{
+    QStringList parameters = getParameters();
+    int indentation = 0;
+    for (int i = 0; i < column_widths.size(); i++){
+        QRect headerRect(x + indentation, y, column_widths[i] + 20, height);
+        indentation += column_widths[i] + 20;
+        painter->drawRect(headerRect);
+        if (i < parameters.size()){
+            painter->drawText(headerRect, Qt::AlignCenter, parameters[i]);
+        }
+        else{
+            painter->drawText(headerRect, Qt::AlignCenter, "-");
+        }
+
+    }
+    y += height;
+}
+
+QStringList Book::getParameters()
+{
+    QString Status = IsRead ? "Прочитано" : "Непрочитано";
+    return QStringList({QString::number(id),
+                        QString::fromStdWString(Name),
+                        QString::fromStdWString(Author),
+                        QString::number(Pages),
+                        Status});
+}
+
+BOOST_CLASS_EXPORT_IMPLEMENT(Book)

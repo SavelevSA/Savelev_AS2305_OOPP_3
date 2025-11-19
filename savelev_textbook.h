@@ -1,3 +1,4 @@
+// savelev_textbook.h
 #pragma once
 #include "pch.h"
 #include "Savelev_Book.h"
@@ -5,6 +6,7 @@
 class Textbook : public Book
 {
 private:
+    friend class AddEditDialog;
     friend class boost::serialization::access;
 
     template<class Archive>
@@ -24,13 +26,33 @@ public:
 
     QStringList getParameters() override;
 
-    virtual std::wstring GetSubject() { return Subject; }
-    virtual int GetGradeLevel() { return GradeLevel; }
+    // Переопределенные методы для работы с диалогом
+    //void fillDialogFields(AddEditDialog* dialog) override;
+    void updateFromDialog(AddEditDialog* dialog) override;
+    bool validateDialogData(AddEditDialog* dialog) override;
 
-    virtual void SetSubject(std::wstring subject) { Subject = subject; }
-    virtual void SetGradeLevel(int level) { GradeLevel = level; }
+    void Setter(std::wstring subject, int grade);
+    void Setter(std::wstring name, std::wstring author, int pages, bool status,
+                std::wstring subject, int grade);
+
+    virtual std::wstring GetSubject() override { return Subject; }
+    virtual int GetGradeLevel() override { return GradeLevel; }
+
+    virtual void SetSubject(std::wstring subject) override { Subject = subject; }
+    virtual void SetGradeLevel(int level) override { GradeLevel = level; }
+
+
+    template<typename DialogType>
+    void fillDialogFields(DialogType* dialog) const
+    {
+        Book::fillDialogFields(dialog);
+        auto ui = dialog->ui;
+        ui->comboBox->setCurrentIndex(1);
+        ui->SubjectEdit->setText(QString::fromStdWString(Subject));
+        ui->GradeBox->setValue(GradeLevel);
+    }
 
 };
 
-BOOST_CLASS_EXPORT_KEY(Textbook)
 
+BOOST_CLASS_EXPORT_KEY(Textbook)

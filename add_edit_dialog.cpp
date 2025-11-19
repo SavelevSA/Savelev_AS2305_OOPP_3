@@ -1,7 +1,9 @@
+// add_edit_dialog.cpp
 #include "add_edit_dialog.h"
 #include "ui_add_edit_dialog.h"
 #include <algorithm>
 #include <QMessageBox>
+#include "Savelev_Textbook.h"
 
 AddEditDialog::AddEditDialog(QWidget *parent, Mode mode, std::shared_ptr<Book> book)
     : QDialog(parent),
@@ -62,70 +64,36 @@ void AddEditDialog::fillFieldsFromBook()
 {
     if (!currentBook) return;
 
-    ui->NameEdit->setText(QString::fromStdWString(currentBook->GetName()));
-    ui->AuthorEdit->setText(QString::fromStdWString(currentBook->GetAuthor()));
-    ui->PagesBox->setValue(currentBook->GetPages());
-    ui->StatusBox->setChecked(currentBook->GetStatus());
-
-    auto textbook = std::dynamic_pointer_cast<Textbook>(currentBook);
-    if (textbook) {
-        ui->comboBox->setCurrentIndex(1);
-        ui->SubjectEdit->setText(QString::fromStdWString(textbook->GetSubject()));
-        ui->GradeBox->setValue(textbook->GetGradeLevel());
-    } else {
-        ui->comboBox->setCurrentIndex(0);
-    }
-
+    currentBook->fillDialogFields(this);
     updateFieldsVisibility();
 }
 
 void AddEditDialog::onSaveClicked()
 {
-    if (ui->NameEdit->text().isEmpty() || ui->AuthorEdit->text().isEmpty()) {
-        QMessageBox::warning(this, "Ошибка", "Заполните название и автора");
-        return;
-    }
-
-    if (ui->comboBox->currentIndex() == 1) {
-        if (ui->SubjectEdit->text().isEmpty()) {
-            QMessageBox::warning(this, "Ошибка", "Заполните предмет для учебника");
+    if (currentMode == Mode::Edit && currentBook) {
+        if (!currentBook->validateDialogData(this)) {
+            QMessageBox::warning(this, "Ошибка", "Заполните обязательные поля");
             return;
         }
-    }
 
-    if (currentMode == Mode::Edit && currentBook) {
-        // Обновляем базовые атрибуты книги через сеттеры
-        currentBook->SetName(ui->NameEdit->text().toStdWString());
-        currentBook->SetAuthor(ui->AuthorEdit->text().toStdWString());
-        currentBook->SetPages(ui->PagesBox->value());
-        currentBook->SetStatus(ui->StatusBox->isChecked());
+        bool shouldBeTextbook = (ui->comboBox->currentIndex() == 1);
+        bool isCurrentlyTextbook = dynamic_cast<Textbook*>(currentBook.get()) != nullptr;
 
-        auto textbook = std::dynamic_pointer_cast<Textbook>(currentBook);
-        if (textbook) {
-            if (ui->comboBox->currentIndex() == 1) {
-                textbook->SetSubject(ui->SubjectEdit->text().toStdWString());
-                textbook->SetGradeLevel(ui->GradeBox->value());
+        if (shouldBeTextbook != isCurrentlyTextbook) {
+            std::shared_ptr<Book> newBook;
+
+            if (shouldBeTextbook) {
+                newBook = std::make_shared<Textbook>();
             } else {
-                auto newBook = std::make_shared<Book>();
-                newBook->SetId(currentBook->GetId());
-                newBook->SetName(ui->NameEdit->text().toStdWString());
-                newBook->SetAuthor(ui->AuthorEdit->text().toStdWString());
-                newBook->SetPages(ui->PagesBox->value());
-                newBook->SetStatus(ui->StatusBox->isChecked());
-                currentBook = newBook;
+                newBook = std::make_shared<Book>();
             }
+
+            newBook->SetId(currentBook->GetId());
+            newBook->updateFromDialog(this);
+            currentBook = newBook;
+            Book::maxId--;
         } else {
-            if (ui->comboBox->currentIndex() == 1) {
-                auto newTextbook = std::make_shared<Textbook>();
-                newTextbook->SetId(currentBook->GetId());
-                newTextbook->SetName(ui->NameEdit->text().toStdWString());
-                newTextbook->SetAuthor(ui->AuthorEdit->text().toStdWString());
-                newTextbook->SetPages(ui->PagesBox->value());
-                newTextbook->SetStatus(ui->StatusBox->isChecked());
-                newTextbook->SetSubject(ui->SubjectEdit->text().toStdWString());
-                newTextbook->SetGradeLevel(ui->GradeBox->value());
-                currentBook = newTextbook;
-            }
+            currentBook->updateFromDialog(this);
         }
     }
     else
@@ -136,16 +104,14 @@ void AddEditDialog::onSaveClicked()
             newBook = std::make_shared<Book>();
         } else {
             newBook = std::make_shared<Textbook>();
-            auto textbook = std::dynamic_pointer_cast<Textbook>(newBook);
-            textbook->SetSubject(ui->SubjectEdit->text().toStdWString());
-            textbook->SetGradeLevel(ui->GradeBox->value());
         }
 
-        newBook->SetName(ui->NameEdit->text().toStdWString());
-        newBook->SetAuthor(ui->AuthorEdit->text().toStdWString());
-        newBook->SetPages(ui->PagesBox->value());
-        newBook->SetStatus(ui->StatusBox->isChecked());
+        if (!newBook->validateDialogData(this)) {
+            QMessageBox::warning(this, "Ошибка", "Заполните обязательные поля");
+            return;
+        }
 
+        newBook->updateFromDialog(this);
         currentBook = newBook;
     }
 

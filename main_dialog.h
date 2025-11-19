@@ -13,6 +13,9 @@
 #include "Savelev_Book.h"
 #include "Savelev_Textbook.h"
 
+class Book;
+class Textbook;
+
 namespace Ui {
 class MainDialog;
 }
@@ -22,6 +25,7 @@ class MainDialog : public QDialog
     Q_OBJECT
 
 public:
+    Ui::MainDialog *ui;
     explicit MainDialog(QWidget *parent = nullptr);
     ~MainDialog();
 
@@ -40,7 +44,6 @@ private:
     void clearFields();
     void updateFieldsVisibility(bool isTextbook);
 
-    Ui::MainDialog *ui;
     std::vector<std::shared_ptr<Book>> books;
     int currentIndex;
 };
